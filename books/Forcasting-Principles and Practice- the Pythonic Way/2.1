@@ -1,0 +1,42 @@
+import pandas as pd
+
+x = [123, 39, 78, 52, 110]
+yr = list(range(2015, 2020))
+df = pd.DataFrame({"Year": yr, "Observation": x})
+df.set_index("Year", inplace=True)
+
+
+olympic_running = pd.read_csv("data/olympic_running_unparsed.csv")
+print(olympic_running.head(10))
+
+print(olympic_running["Sex"].unique())
+
+pbs = pd.read_csv("data/PBS_unparsed.csv")
+pbs["Month"] = pd.to_datetime(pbs["Month"])
+print(pbs.head())
+
+a10 = pbs.query('ATC2 == "A10"')
+
+a10 = a10.filter(["Month", "Concession", "Type", "Cost"])
+print(a10.head())
+
+
+total_cost_df = a10.groupby("Month", as_index=False).agg({"Cost": "sum"})
+total_cost_df.rename(columns={"Cost": "TotalC"}, inplace=True)
+print(total_cost_df.head())
+
+total_cost_df = total_cost_df.assign(
+    Cost = round(total_cost_df["TotalC"] / 1e6, 2)
+)
+print(total_cost_df.head())
+
+
+total_cost_df.to_csv("data/total_cost_df.csv", index=False)
+
+prison = pd.read_csv("data/prison_population.csv")
+prison["Date"] = pd.to_datetime(prison["Date"])
+prison["Quarter"] = prison["Date"].dt.to_period("Q")
+prison = prison.drop(columns=["Date"])
+prison.set_index("Quarter", inplace=True)
+prison.sort_values(by=["State", "Gender", "Legal", "Indigenous"])
+print(prison.head())
